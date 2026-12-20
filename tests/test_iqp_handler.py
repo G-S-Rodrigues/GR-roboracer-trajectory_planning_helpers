@@ -22,6 +22,33 @@ import make_iqp_oval as oval  # noqa: E402
 sys.path.remove(_FIXTURES)
 
 
+_BLAS_PINS = {
+    "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
+    "OPENBLAS_CORETYPE": "Prescott",
+}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def pinned_blas():
+    """Byte-identity holds only at one BLAS thread on the Prescott kernel (the fixture was written so).
+
+    OpenBLAS's results depend on its thread count and on the kernel it picks
+    for the CPU (0.3.7, in the lock's numpy, falls back to Prescott on CPUs it
+    does not know and picks Haswell on CI's runner), so alpha's last digit
+    depends on the host. The variables must be set before numpy is imported,
+    i.e. outside the test process: fail loudly instead of comparing.
+    """
+    wrong = ["%s (want %s, got %r)" % (k, v, os.environ.get(k))
+             for k, v in _BLAS_PINS.items() if os.environ.get(k) != v]
+    if wrong:
+        pytest.fail(
+            "TPH-1010..1030 compare against tests/fixtures/iqp_oval_0.78.npz byte for byte, "
+            "which holds only with OpenBLAS pinned; not pinned: " + ", ".join(wrong) + ". "
+            "Run with `docker run -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 "
+            "-e MKL_NUM_THREADS=1 -e OPENBLAS_CORETYPE=Prescott ...` (docs/agents/testing.md).",
+            pytrace=False)
+
+
 @pytest.fixture(scope="module")
 def stored():
     with np.load(os.path.join(_FIXTURES, "iqp_oval_0.78.npz")) as data:
