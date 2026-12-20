@@ -15,7 +15,8 @@ def iqp_handler(reftrack: np.ndarray,
                 plot_debug: bool,
                 stepsize_interp: float,
                 iters_min: int = 3,
-                curv_error_allowed: float = 0.01) -> tuple:
+                curv_error_allowed: float = 0.01,
+                callback=None) -> tuple:
 
     """
     author:
@@ -140,6 +141,10 @@ def iqp_handler(reftrack: np.ndarray,
         # restrict solution space to improve validity of the linearization during the first steps
         if iter_cur < iters_min:
             alpha_mincurv_tmp *= iter_cur * 1.0 / iters_min
+
+        # report this iteration (copies: reftrack_tmp may alias the caller's array)
+        if callback is not None:
+            callback(iter_cur, reftrack_tmp.copy(), normvectors_tmp.copy(), alpha_mincurv_tmp.copy(), curv_error_max_tmp)
 
         # check termination criterions: minimum number of iterations and curvature error
         if iter_cur >= iters_min and curv_error_max_tmp <= curv_error_allowed:

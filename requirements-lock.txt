@@ -1,0 +1,7 @@
+# Pinned test closure: the subset of the TUM fork's docker/requirements-lock.txt
+# (GR-roboracer-global_racetrajectory_optimization) this package imports.
+# Python 3.8. quadprog 0.1.12 satisfies setup.py's quadprog~=0.1.11; install the
+# package itself with --no-deps so only these pins are used.
+numpy==1.18.1
+quadprog==0.1.12
+scipy==1.3.3

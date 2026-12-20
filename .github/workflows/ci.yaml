@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [gr-main]
+  push:
+    branches: [gr-main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pytest:
+    name: pytest (python 3.8, pinned lock)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: pytest
+        run: |
+          docker run --rm -v "$PWD":/ws -w /ws python:3.8-slim bash -lc \
+            'pip install -q -r requirements-lock.txt pytest && pip install -q --no-deps -e . && pytest tests'
