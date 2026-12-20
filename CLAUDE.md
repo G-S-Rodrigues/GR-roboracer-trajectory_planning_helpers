@@ -32,10 +32,12 @@ unchanged through 0.80).
 Python 3.8 with the pinned lock; there is no dev image. From the repo root:
 
 ```sh
-docker run --rm -v "$PWD":/ws -w /ws python:3.8-slim bash -lc 'pip install -q -r requirements-lock.txt pytest && pip install -q --no-deps -e . && pytest tests'
+docker run --rm -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 -e MKL_NUM_THREADS=1 -e OPENBLAS_CORETYPE=Prescott -v "$PWD":/ws -w /ws python:3.8-slim bash -lc 'pip install -q -r requirements-lock.txt pytest && pip install -q --no-deps -e . && pytest tests'
 ```
 
-CI (`.github/workflows/ci.yaml`) runs the same command. Test IDs and
+CI (`.github/workflows/ci.yaml`) runs the same command. Keep the OpenBLAS
+pins (`*_NUM_THREADS=1`, `OPENBLAS_CORETYPE=Prescott`): byte-identity holds
+only at one thread on one kernel, and TPH-1010..1030 fail without them. Test IDs and
 conventions: `docs/agents/testing.md`.
 
 `requirements-lock.txt` is the numpy/scipy/quadprog subset of the TUM fork's

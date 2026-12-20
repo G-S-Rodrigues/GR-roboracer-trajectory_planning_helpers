@@ -1,9 +1,14 @@
 """Generate iqp_oval_0.78.npz: the TUM oval's IQP inputs and PyPI 0.78's outputs.
 
 Run ONCE, against the PyPI ``trajectory-planning-helpers==0.78`` package (not
-this checkout), in python:3.8-slim with the pinned lock, from the repo root:
+this checkout), in python:3.8-slim with the pinned lock, at one BLAS thread and OpenBLAS's
+Prescott kernel (its results depend on the thread count and on the kernel it
+picks for the CPU, so alpha's last digit would otherwise depend on the host),
+from the repo root:
 
-    docker run --rm -v "$PWD":/ws -w /tmp python:3.8-slim bash -lc \
+    docker run --rm -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
+      -e MKL_NUM_THREADS=1 -e OPENBLAS_CORETYPE=Prescott \
+      -v "$PWD":/ws -w /tmp python:3.8-slim bash -lc \
       'pip install -q -r /ws/requirements-lock.txt && \
        pip install -q --no-deps trajectory-planning-helpers==0.78 && \
        python /ws/tests/fixtures/make_iqp_oval.py /ws/tests/fixtures/iqp_oval_0.78.npz'
