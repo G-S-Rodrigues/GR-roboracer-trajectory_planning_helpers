@@ -1,3 +1,14 @@
+# GR-roboracer fork
+This is GR-roboracer's fork of TUMFTM/trajectory_planning_helpers. Its default branch `gr-main` tracks upstream
+`master` at 0.80 (`aa950f6`), versioned `0.80+gr1`. Every change is an opt-in trailing keyword whose default reproduces
+upstream byte for byte (TPH-1010: equals upstream's `iqp_handler` output; fixture generated with PyPI 0.78,
+`iqp_handler` unchanged through 0.80).
+
+| Change | Why | Test |
+|---|---|---|
+| `iqp_handler(callback=None)`: called once per QP as `callback(iter, reftrack, normvectors, alpha, curv_error_max)` with copied arrays, after the `iters_min` scaling and before the break check, so the final iteration is included | a live view of the min-curvature IQP's iterations (G-S-Rodrigues/GR-roboracer#114) | TPH-1010, 1020, 1030 |
+| `tests/`, `docs/agents/`, `requirements-lock.txt`, CI | the fork has a pinned py3.8 test harness | all |
+
 # Description
 This repository provides some helper functions we frequently use in our trajectory planning software stack at FTM/TUM.
 Many of the functions are based on third order splines because we use them as a basis for our path planning.
