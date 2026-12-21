@@ -1,7 +1,7 @@
 # GR-roboracer-trajectory_planning_helpers
 
 GR-roboracer's fork of TUMFTM/trajectory_planning_helpers (tph). `gr-main`
-tracks upstream `master` at 0.80 (`aa950f6`); the fork's version is `0.80+gr1`.
+tracks upstream `master` at 0.80 (`aa950f6`); the fork's version is `0.80+gr2`.
 It exists to add small, opt-in hooks to tph for GR-roboracer's
 raceline tooling (first: an `iqp_handler` per-iteration callback, issue
 G-S-Rodrigues/GR-roboracer#114). Consumers: the TUM fork
@@ -15,6 +15,11 @@ lines a feature needs, add every new parameter as a trailing keyword whose
 default reproduces upstream behaviour, and prove it with a test against stored
 upstream outputs (TPH-1010's fixture comes from PyPI 0.78; `iqp_handler.py` is
 unchanged through 0.80).
+
+The one owner-approved exception is a bug fix, on by default: `calc_vel_profile`'s
+closed solver keeps the first lap of its doubled backward pass, so the lap's end
+brakes for its start. Output changes only where a braking zone crosses the start;
+TPH-1050 proves a lap starting mid-straight is byte-identical to upstream 0.80.
 
 ## Branches and PRs
 
