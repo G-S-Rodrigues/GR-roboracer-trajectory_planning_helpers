@@ -36,6 +36,8 @@ it.
 | TPH-1010 | `tests/test_iqp_handler.py`: `iqp_handler` without a callback equals upstream's 7 arrays on the oval (`tests/fixtures/iqp_oval_0.78.npz`, written once with PyPI 0.78 by `make_iqp_oval.py` beside it; `iqp_handler` is unchanged through 0.80) |
 | TPH-1020 | same: the callback sees iter 1..k, scaled alpha, the breaking iteration, copied arrays |
 | TPH-1030 | same: a callback that zeroes its arrays cannot change the result |
+| TPH-1040 | `tests/test_calc_vel_profile.py`: a closed lap starting at a corner brakes for it at the lap's end within the limit, and the profile does not depend on where the lap starts (ggv and loc_gg) |
+| TPH-1050 | same: a closed lap starting mid-straight equals upstream 0.80 byte for byte (`tests/fixtures/vel_profile_0.80.npz`, written once by `make_vel_profile.py` beside it, before the fix) |
 
 `tests/` has no `__init__.py`: `setup.py` uses `find_packages()`, which would
 otherwise ship `tests` as a package.

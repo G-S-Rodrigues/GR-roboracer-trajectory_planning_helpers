@@ -386,8 +386,9 @@ def __solver_fb_closed(p_ggv: np.ndarray,
                                                 drag_coeff=drag_coeff,
                                                 m_veh=m_veh)
 
-    # use second lap of deceleration profile
-    vx_profile = vx_profile_double[no_points:]
+    # use first lap of deceleration profile: the backward pass reaches it last, after braking for the next lap's
+    # start (GR fork fix: upstream kept the second lap, whose end never brakes across the closure)
+    vx_profile = vx_profile_double[:no_points]
 
     return vx_profile
 

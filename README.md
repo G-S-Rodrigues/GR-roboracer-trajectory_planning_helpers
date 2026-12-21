@@ -1,12 +1,14 @@
 # GR-roboracer fork
 This is GR-roboracer's fork of TUMFTM/trajectory_planning_helpers. Its default branch `gr-main` tracks upstream
-`master` at 0.80 (`aa950f6`), versioned `0.80+gr1`. Every change is an opt-in trailing keyword whose default reproduces
+`master` at 0.80 (`aa950f6`), versioned `0.80+gr2`. Every change is an opt-in trailing keyword whose default reproduces
 upstream byte for byte (TPH-1010: equals upstream's `iqp_handler` output; fixture generated with PyPI 0.78,
-`iqp_handler` unchanged through 0.80).
+`iqp_handler` unchanged through 0.80), with one deliberate exception: the closed speed-profile fix below, a bug fix
+that is on by default and changes output only where braking crosses the lap's start (TPH-1050).
 
 | Change | Why | Test |
 |---|---|---|
 | `iqp_handler(callback=None)`: called once per QP as `callback(iter, reftrack, normvectors, alpha, curv_error_max)` with copied arrays, after the `iters_min` scaling and before the break check, so the final iteration is included | a live view of the min-curvature IQP's iterations (G-S-Rodrigues/GR-roboracer#114) | TPH-1010, 1020, 1030 |
+| `calc_vel_profile(closed=True)` keeps the first lap of the doubled backward pass, not the second (default, not opt-in) | upstream kept the lap the braking pass reaches first, which never sees the next lap's start: a lap starting at a corner ended at full speed (Porto, fast car: -15.9 m/s2 between the last and first point, 4x the limit). Laps where no braking zone crosses the start are unchanged | TPH-1040, 1050 |
 | `tests/`, `docs/agents/`, `requirements-lock.txt`, CI | the fork has a pinned py3.8 test harness | all |
 
 # Description
